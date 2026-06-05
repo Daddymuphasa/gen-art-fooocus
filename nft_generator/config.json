@@ -1,0 +1,59 @@
+{
+  "collection_name": "My NFT Collection",
+  "collection_description": "A unique AI-generated NFT collection created with Fooocus",
+  "collection_symbol": "MNFT",
+  "total_supply": 100,
+  "fooocus_api_url": "http://localhost:7865",
+  "output_dir": "collections",
+  "image_width": 1024,
+  "image_height": 1024,
+  "art_style": "general",
+  "base_prompt_prefix": "highly detailed digital art, NFT artwork, masterpiece, 8k resolution",
+  "base_prompt_suffix": "vibrant colors, trending on artstation",
+  "negative_prompt": "low quality, blurry, watermark, text, signature, ugly, deformed",
+  "traits": {
+    "Background": {
+      "weight": 1,
+      "values": {
+        "Cosmic Space": {"weight": 10, "prompt": "deep space nebula background, stars, cosmic"},
+        "Golden Sunset": {"weight": 20, "prompt": "golden hour sunset background, warm colors"},
+        "Neon City": {"weight": 20, "prompt": "neon cyberpunk city background, rain reflections"},
+        "Enchanted Forest": {"weight": 25, "prompt": "magical glowing forest background, fireflies"},
+        "Ocean Depths": {"weight": 15, "prompt": "underwater ocean background, bioluminescent"},
+        "Volcanic": {"weight": 10, "prompt": "volcanic lava background, dramatic lighting"}
+      }
+    },
+    "Character": {
+      "weight": 2,
+      "values": {
+        "Cyber Warrior": {"weight": 20, "prompt": "futuristic cyberpunk warrior character, chrome armor"},
+        "Forest Spirit": {"weight": 20, "prompt": "mystical forest spirit, glowing eyes, nature magic"},
+        "Space Explorer": {"weight": 15, "prompt": "space astronaut explorer, futuristic suit"},
+        "Dragon Knight": {"weight": 15, "prompt": "armored dragon knight, fantasy warrior"},
+        "Neon Mage": {"weight": 20, "prompt": "neon glowing wizard mage, magic spells"},
+        "Ancient God": {"weight": 10, "prompt": "ancient deity, godlike appearance, ethereal glow"}
+      }
+    },
+    "Accessory": {
+      "weight": 3,
+      "values": {
+        "None": {"weight": 30, "prompt": ""},
+        "Golden Crown": {"weight": 20, "prompt": "wearing a golden crown, royalty"},
+        "Neon Wings": {"weight": 15, "prompt": "neon energy wings, glowing"},
+        "Crystal Sword": {"weight": 15, "prompt": "holding a crystal sword, magical weapon"},
+        "Magic Orb": {"weight": 15, "prompt": "holding a glowing magic orb"},
+        "Legendary Armor": {"weight": 5, "prompt": "wearing legendary golden armor, legendary rarity"}
+      }
+    },
+    "Aura": {
+      "weight": 4,
+      "values": {
+        "None": {"weight": 40, "prompt": ""},
+        "Fire Aura": {"weight": 20, "prompt": "surrounded by fire aura, flame particles"},
+        "Ice Aura": {"weight": 15, "prompt": "surrounded by ice crystal aura, frost effects"},
+        "Lightning Aura": {"weight": 15, "prompt": "surrounded by electric lightning aura"},
+        "Divine Aura": {"weight": 10, "prompt": "surrounded by divine golden aura, holy light"}
+      }
+    }
+  }
+}

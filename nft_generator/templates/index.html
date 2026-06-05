@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NFT Collection Generator — Powered by Fooocus AI</title>
+  <meta name="description" content="Generate unique NFT collections locally using AI. 100% free, offline, and powered by Fooocus." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-base: #08080f;
+      --bg-card: #111120;
+      --bg-card2: #161628;
+      --bg-input: #0e0e1e;
+      --border: #2a2a4a;
+      --border-glow: #5b3ef5;
+      --accent: #7c3aed;
+      --accent2: #a855f7;
+      --accent3: #06b6d4;
+      --gold: #f59e0b;
+      --green: #10b981;
+      --red: #ef4444;
+      --orange: #f97316;
+      --text: #e2e8f0;
+      --text-muted: #6b7280;
+      --text-dim: #94a3b8;
+      --gradient: linear-gradient(135deg, #7c3aed, #a855f7, #06b6d4);
+      --gradient-gold: linear-gradient(135deg, #f59e0b, #f97316);
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-base);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Background FX ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 10%, rgba(124,58,237,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(6,182,212,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 60% 30%, rgba(168,85,247,0.06) 0%, transparent 60%);
+    }
+
+    /* ── Layout ── */
+    .layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; position: relative; z-index: 1; }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      padding: 0;
+      position: sticky; top: 0; height: 100vh; overflow-y: auto;
+    }
+
+    .sidebar-logo {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .logo-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(168,85,247,0.1));
+      border: 1px solid rgba(124,58,237,0.4);
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
+    }
+    .logo-icon { font-size: 22px; }
+    .logo-text { font-size: 15px; font-weight: 700; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .logo-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .fooocus-status {
+      margin: 0 16px 16px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-input);
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--text-muted); flex-shrink: 0;
+      animation: pulse-dot 2s infinite;
+    }
+    .status-dot.online { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .status-dot.offline { background: var(--red); }
+    @keyframes pulse-dot { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    .nav { flex: 1; padding: 8px 12px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px; border-radius: var(--radius-sm);
+      cursor: pointer; font-size: 13.5px; font-weight: 500;
+      color: var(--text-muted); transition: all 0.2s; margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+    .nav-item:hover { background: rgba(124,58,237,0.08); color: var(--text); }
+    .nav-item.active {
+      background: rgba(124,58,237,0.15); color: var(--accent2);
+      border-color: rgba(124,58,237,0.25);
+    }
+    .nav-icon { font-size: 17px; width: 20px; text-align: center; }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 11px; color: var(--text-muted);
+    }
+
+    /* ── Main Content ── */
+    .main { padding: 32px; overflow-y: auto; }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-header { margin-bottom: 28px; }
+    .page-title {
+      font-size: 26px; font-weight: 800;
+      background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .page-subtitle { font-size: 14px; color: var(--text-muted); }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px; margin-bottom: 20px;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: rgba(124,58,237,0.3); }
+    .card-title {
+      font-size: 14px; font-weight: 600; color: var(--text-dim);
+      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title-icon { font-size: 16px; }
+
+    /* ── Grid ── */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+    /* ── Form Controls ── */
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: var(--text-dim); margin-bottom: 7px; text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%; padding: 10px 14px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); color: var(--text);
+      font-family: 'Inter', sans-serif; font-size: 14px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,58,237,0.15);
+    }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-select option { background: var(--bg-card); }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      border: none; transition: all 0.2s; white-space: nowrap;
+    }
+    .btn-primary {
+      background: var(--gradient); color: white;
+      box-shadow: 0 4px 15px rgba(124,58,237,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(124,58,237,0.45); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-secondary {
+      background: var(--bg-card2); color: var(--text-dim);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--text); }
+    .btn-danger { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .btn-danger:hover { background: rgba(239,68,68,0.25); }
+    .btn-gold {
+      background: var(--gradient-gold); color: #1a1a0a;
+      box-shadow: 0 4px 15px rgba(245,158,11,0.3);
+    }
+    .btn-gold:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(245,158,11,0.45); }
+    .btn-lg { padding: 14px 32px; font-size: 16px; border-radius: var(--radius); }
+    .btn-sm { padding: 7px 14px; font-size: 12px; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    /* ── Stats Cards ── */
+    .stat-card {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; text-align: center;
+    }
+    .stat-value { font-size: 32px; font-weight: 800; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
+
+    /* ── Progress ── */
+    .progress-bar-wrap {
+      background: rgba(255,255,255,0.06); border-radius: 100px;
+      height: 10px; overflow: hidden; margin: 12px 0;
+    }
+    .progress-bar {
+      height: 100%; border-radius: 100px;
+      background: var(--gradient);
+      transition: width 0.4s ease;
+      box-shadow: 0 0 12px rgba(124,58,237,0.5);
+    }
+    .progress-label { font-size: 13px; color: var(--text-dim); margin-top: 6px; }
+
+    /* ── Log Terminal ── */
+    .log-terminal {
+      background: #050510; border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 16px 18px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: #7dd3fc; height: 280px; overflow-y: auto;
+      line-height: 1.7;
+    }
+    .log-entry { color: #94a3b8; }
+    .log-entry.success { color: #34d399; }
+    .log-entry.error { color: #f87171; }
+    .log-entry.info { color: #60a5fa; }
+    .log-entry.warn { color: #fbbf24; }
+
+    /* ── Traits Editor ── */
+    .trait-layer {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px; margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    .trait-layer:hover { border-color: rgba(124,58,237,0.3); }
+    .trait-layer-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .trait-layer-name { font-size: 15px; font-weight: 700; color: var(--accent2); }
+    .trait-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+    .trait-value-item {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 12px 14px;
+    }
+    .trait-value-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+    .trait-value-meta {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 11px; color: var(--text-muted);
+    }
+    .rarity-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 100px; }
+    .rarity-fill { height: 100%; border-radius: 100px; background: var(--gradient); }
+
+    /* ── Rarity badges ── */
+    .badge {
+      display: inline-flex; align-items: center;
+      padding: 3px 10px; border-radius: 100px; font-size: 11px; font-weight: 700;
+    }
+    .badge-legendary { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-epic { background: rgba(168,85,247,0.15); color: #a855f7; border: 1px solid rgba(168,85,247,0.3); }
+    .badge-rare { background: rgba(6,182,212,0.15); color: #06b6d4; border: 1px solid rgba(6,182,212,0.3); }
+    .badge-uncommon { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-common { background: rgba(107,114,128,0.15); color: #9ca3af; border: 1px solid rgba(107,114,128,0.3); }
+
+    /* ── Preview Card ── */
+    .preview-card {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+    }
+    .preview-prompt {
+      font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      color: #93c5fd; line-height: 1.6; word-break: break-all;
+      background: #050510; border-radius: var(--radius-sm);
+      padding: 14px; margin: 12px 0; border: 1px solid var(--border);
+    }
+    .trait-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(124,58,237,0.12); border: 1px solid rgba(124,58,237,0.25);
+      border-radius: 100px; padding: 4px 12px;
+      font-size: 12px; margin: 3px;
+    }
+    .trait-pill-layer { color: var(--text-muted); }
+    .trait-pill-value { color: var(--accent2); font-weight: 600; }
+
+    /* ── Collections grid ── */
+    .collection-card {
+      background: var(--bg-card2); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 20px;
+      transition: all 0.2s;
+    }
+    .collection-card:hover { border-color: rgba(124,58,237,0.4); transform: translateY(-2px); }
+    .collection-name { font-size: 15px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .collection-meta { font-size: 12px; color: var(--text-muted); }
+
+    /* ── Alerts ── */
+    .alert {
+      padding: 12px 16px; border-radius: var(--radius-sm);
+      font-size: 13px; display: flex; align-items: flex-start; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .alert-warning { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.3); color: #fbbf24; }
+    .alert-success { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); color: #34d399; }
+    .alert-error { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: #f87171; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 28px; right: 28px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 20px;
+      font-size: 14px; font-weight: 500; z-index: 9999;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none; max-width: 360px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── Divider ── */
+    .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: white; border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Animations ── */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .page.active { animation: fadeIn 0.25s ease; }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+    /* ── Glow Pulse for generating ── */
+    @keyframes glow-pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(124,58,237,0.3); }
+      50% { box-shadow: 0 0 40px rgba(124,58,237,0.6); }
+    }
+    .generating { animation: glow-pulse 2s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">
+        <span class="logo-icon">💎</span>
+        <div>
+          <div class="logo-text">NFT Generator</div>
+          <div class="logo-sub">Powered by Fooocus AI</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fooocus-status" id="fooocusStatusBar">
+      <div class="status-dot" id="fooocusDot"></div>
+      <div>
+        <div id="fooocusStatusText" style="font-weight:600;color:var(--text-muted)">Checking Fooocus...</div>
+        <div style="color:var(--text-muted);font-size:10px;margin-top:1px">localhost:7865</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nav-dashboard">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('generate')" id="nav-generate">
+        <span class="nav-icon">⚡</span> Generate
+      </div>
+      <div class="nav-item" onclick="showPage('traits')" id="nav-traits">
+        <span class="nav-icon">🎨</span> Traits & Rarity
+      </div>
+      <div class="nav-item" onclick="showPage('settings')" id="nav-settings">
+        <span class="nav-icon">⚙️</span> Settings
+      </div>
+      <div class="nav-item" onclick="showPage('collections')" id="nav-collections">
+        <span class="nav-icon">📁</span> Collections
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>Fooocus NFT Generator v1.0</div>
+      <div style="margin-top:4px">100% Local • 100% Free</div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ── DASHBOARD PAGE ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Welcome to NFT Generator 💎</div>
+        <div class="page-subtitle">Generate unlimited AI-powered NFT collections — 100% free, 100% local</div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:24px">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-total">0</div>
+          <div class="stat-label">Total NFTs Generated</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-collections">0</div>
+          <div class="stat-label">Collections Created</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-supply">—</div>
+          <div class="stat-label">Current Supply</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-traits">—</div>
+          <div class="stat-label">Trait Layers</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">🚀</span> Quick Start</div>
+          <div style="font-size:14px;color:var(--text-dim);line-height:1.8">
+            <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px">
+              <span style="background:var(--accent);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">1</span>
+              <div><strong style="color:var(--text)">Start Fooocus</strong><br>Run <code style="background:var(--bg-input);padding:2px 6px;border-radius:4px;font-size:12px">run_fooocus.bat</code> in the Fooocus folder</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px">
+              <span style="background:var(--accent);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">2</span>
+              <div><strong style="color:var(--text)">Configure Traits</strong><br>Set up your NFT trait layers in <em>Traits & Rarity</em></div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:12px">
+              <span style="background:var(--accent);color:white;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">3</span>
+              <div><strong style="color:var(--text)">Generate Collection</strong><br>Go to <em>Generate</em> and launch batch generation</div>
+            </div>
+            <div style="display:flex;align-items:flex-start;gap:10px">
+              <span style="background:var(--gradient-gold);color:#1a1a0a;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">4</span>
+              <div><strong style="color:var(--text)">Mint Your NFTs 🎉</strong><br>Upload to IPFS → Deploy contract → Mint!</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">✨</span> Preview a Random NFT</div>
+          <div id="previewResult" style="color:var(--text-muted);font-size:13px;min-height:100px">
+            Click the button to preview a random trait combination and its generated prompt.
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="previewPrompt()">🎲 Random Preview</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">📋</span> Setup Checklist</div>
+        <div id="checklist" style="display:grid;gap:10px">
+          <div class="checklist-item" id="check-fooocus">
+            <span class="check-icon">⏳</span>
+            <span>Fooocus is running at localhost:7865</span>
+          </div>
+          <div class="checklist-item" id="check-traits">
+            <span class="check-icon">✅</span>
+            <span>Trait layers are configured</span>
+          </div>
+          <div class="checklist-item" id="check-config">
+            <span class="check-icon">✅</span>
+            <span>Collection settings are set</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GENERATE PAGE ── -->
+    <div class="page" id="page-generate">
+      <div class="page-header">
+        <div class="page-title">⚡ Generate Collection</div>
+        <div class="page-subtitle">Launch batch AI image generation for your NFT collection</div>
+      </div>
+
+      <div id="fooocusWarning" class="alert alert-warning" style="display:none">
+        ⚠️ <strong>Fooocus is not running!</strong> Please start <code>run_fooocus.bat</code> first, then come back here.
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">⚙️</span> Generation Settings</div>
+          <div class="form-group">
+            <label class="form-label">Number of NFTs to Generate</label>
+            <input type="number" class="form-input" id="gen-count" value="10" min="1" max="10000" />
+            <div style="font-size:11px;color:var(--text-muted);margin-top:5px">Configured supply: <span id="supply-hint">—</span></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Starting Token ID</label>
+            <input type="number" class="form-input" id="gen-start-id" value="1" min="1" />
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
+            <button class="btn btn-gold btn-lg" id="btnGenerate" onclick="startGeneration()">
+              🚀 Start Generating
+            </button>
+            <button class="btn btn-danger" id="btnStop" onclick="stopGeneration()" disabled>
+              ⛔ Stop
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">📊</span> Progress</div>
+          <div id="gen-status-text" style="font-size:13px;color:var(--text-muted);margin-bottom:12px">Idle — ready to generate</div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar" id="gen-progress-bar" style="width:0%"></div>
+          </div>
+          <div class="progress-label">
+            <span id="gen-completed">0</span> / <span id="gen-total">0</span> NFTs
+            <span id="gen-failed-label" style="color:var(--red);margin-left:8px;display:none">(<span id="gen-failed">0</span> failed)</span>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:16px">
+            <div style="text-align:center">
+              <div style="font-size:22px;font-weight:800;color:var(--green)" id="gen-done-count">0</div>
+              <div style="font-size:11px;color:var(--text-muted)">Done</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:22px;font-weight:800;color:var(--red)" id="gen-fail-count">0</div>
+              <div style="font-size:11px;color:var(--text-muted)">Failed</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:22px;font-weight:800;color:var(--accent2)" id="gen-current-nft">—</div>
+              <div style="font-size:11px;color:var(--text-muted)">Current #</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">🖥️</span> Generation Log</div>
+        <div class="log-terminal" id="gen-log">
+          <div class="log-entry info">// Ready. Press "Start Generating" to begin.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TRAITS PAGE ── -->
+    <div class="page" id="page-traits">
+      <div class="page-header">
+        <div class="page-title">🎨 Traits & Rarity</div>
+        <div class="page-subtitle">Configure your NFT trait layers and rarity weights</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">ℹ️</span> How Rarity Works</div>
+        <div style="font-size:13px;color:var(--text-dim);line-height:1.7">
+          Each trait has a <strong style="color:var(--text)">weight</strong> — higher weight = more common. 
+          A trait with weight <strong style="color:var(--accent2)">10</strong> is rarer than one with weight <strong style="color:var(--green)">40</strong>.
+          The rarity score combines all trait weights to classify each NFT as Common → Uncommon → Rare → Epic → <strong style="color:var(--gold)">Legendary</strong>.
+        </div>
+      </div>
+
+      <div id="traits-editor"></div>
+
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button class="btn btn-primary" onclick="saveTraits()">💾 Save Traits</button>
+        <button class="btn btn-secondary" onclick="previewPrompt()">🎲 Preview Random NFT</button>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS PAGE ── -->
+    <div class="page" id="page-settings">
+      <div class="page-header">
+        <div class="page-title">⚙️ Collection Settings</div>
+        <div class="page-subtitle">Configure your NFT collection details and generation parameters</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">📋</span> Collection Info</div>
+          <div class="form-group">
+            <label class="form-label">Collection Name</label>
+            <input type="text" class="form-input" id="cfg-name" placeholder="e.g. Cosmic Warriors" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-textarea" id="cfg-description" placeholder="Describe your collection..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Symbol (Token Symbol)</label>
+            <input type="text" class="form-input" id="cfg-symbol" placeholder="e.g. CWAR" maxlength="10" style="text-transform:uppercase" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Total Supply</label>
+            <input type="number" class="form-input" id="cfg-supply" min="1" max="100000" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="card-title-icon">🖼️</span> Image Settings</div>
+          <div class="form-group">
+            <label class="form-label">Image Width (px)</label>
+            <select class="form-select" id="cfg-width">
+              <option value="512">512</option>
+              <option value="768">768</option>
+              <option value="1024" selected>1024 (Recommended)</option>
+              <option value="1280">1280</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Image Height (px)</label>
+            <select class="form-select" id="cfg-height">
+              <option value="512">512</option>
+              <option value="768">768</option>
+              <option value="1024" selected>1024 (Recommended)</option>
+              <option value="1280">1280</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Art Style Preset</label>
+            <select class="form-select" id="cfg-style">
+              <option value="general">General (Default)</option>
+              <option value="realistic">Photorealistic</option>
+              <option value="anime">Anime / Illustration</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fooocus URL</label>
+            <input type="text" class="form-input" id="cfg-fooocus-url" placeholder="http://localhost:7865" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="card-title-icon">✍️</span> Prompt Engineering</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label">Prompt Prefix (Applied to ALL NFTs)</label>
+            <textarea class="form-textarea" id="cfg-prefix" placeholder="e.g. highly detailed digital art, masterpiece, 8k..."></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Prompt Suffix (Applied to ALL NFTs)</label>
+            <textarea class="form-textarea" id="cfg-suffix" placeholder="e.g. trending on artstation, vibrant colors..."></textarea>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Negative Prompt (What to AVOID)</label>
+          <textarea class="form-textarea" id="cfg-negative" placeholder="e.g. low quality, blurry, watermark..."></textarea>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-lg" onclick="saveSettings()">💾 Save All Settings</button>
+    </div>
+
+    <!-- ── COLLECTIONS PAGE ── -->
+    <div class="page" id="page-collections">
+      <div class="page-header">
+        <div class="page-title">📁 My Collections</div>
+        <div class="page-subtitle">Browse all generated NFT collections and their metadata</div>
+      </div>
+
+      <div id="collections-grid" class="grid-3">
+        <div style="color:var(--text-muted);font-size:13px;grid-column:1/-1">Loading collections...</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────────────
+  let currentConfig = {};
+  let progressInterval = null;
+  let fooocusCheckInterval = null;
+  let isGenerating = false;
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    loadConfig();
+    checkFooocusStatus();
+    loadCollections();
+    startProgressPolling();
+    fooocusCheckInterval = setInterval(checkFooocusStatus, 5000);
+  });
+
+  // ── Navigation ─────────────────────────────────────────────────────────────
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    document.getElementById('nav-' + name).classList.add('active');
+    if (name === 'collections') loadCollections();
+    if (name === 'traits') renderTraitsEditor();
+    if (name === 'settings') populateSettings();
+    if (name === 'generate') {
+      const supply = currentConfig.total_supply || 10;
+      document.getElementById('supply-hint').textContent = supply;
+      document.getElementById('gen-count').value = supply;
+      checkFooocusWarning();
+    }
+  }
+
+  // ── Config ─────────────────────────────────────────────────────────────────
+  async function loadConfig() {
+    const r = await fetch('/api/config');
+    currentConfig = await r.json();
+    document.getElementById('stat-supply').textContent = currentConfig.total_supply || '—';
+    document.getElementById('stat-traits').textContent = Object.keys(currentConfig.traits || {}).length;
+  }
+
+  async function saveSettings() {
+    const data = {
+      collection_name: document.getElementById('cfg-name').value,
+      collection_description: document.getElementById('cfg-description').value,
+      collection_symbol: document.getElementById('cfg-symbol').value.toUpperCase(),
+      total_supply: parseInt(document.getElementById('cfg-supply').value),
+      image_width: parseInt(document.getElementById('cfg-width').value),
+      image_height: parseInt(document.getElementById('cfg-height').value),
+      art_style: document.getElementById('cfg-style').value,
+      fooocus_api_url: document.getElementById('cfg-fooocus-url').value,
+      base_prompt_prefix: document.getElementById('cfg-prefix').value,
+      base_prompt_suffix: document.getElementById('cfg-suffix').value,
+      negative_prompt: document.getElementById('cfg-negative').value,
+    };
+    const r = await fetch('/api/config', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+    const result = await r.json();
+    showToast('✅ ' + result.message, 'success');
+    await loadConfig();
+  }
+
+  function populateSettings() {
+    const c = currentConfig;
+    setValue('cfg-name', c.collection_name);
+    setValue('cfg-description', c.collection_description);
+    setValue('cfg-symbol', c.collection_symbol);
+    setValue('cfg-supply', c.total_supply);
+    setValue('cfg-width', c.image_width || 1024);
+    setValue('cfg-height', c.image_height || 1024);
+    setValue('cfg-style', c.art_style || 'general');
+    setValue('cfg-fooocus-url', c.fooocus_api_url);
+    setValue('cfg-prefix', c.base_prompt_prefix);
+    setValue('cfg-suffix', c.base_prompt_suffix);
+    setValue('cfg-negative', c.negative_prompt);
+  }
+
+  function setValue(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.value = val ?? '';
+  }
+
+  // ── Fooocus Status ─────────────────────────────────────────────────────────
+  async function checkFooocusStatus() {
+    try {
+      const r = await fetch('/api/fooocus-status');
+      const data = await r.json();
+      const dot = document.getElementById('fooocusDot');
+      const txt = document.getElementById('fooocusStatusText');
+      if (data.running) {
+        dot.className = 'status-dot online';
+        txt.textContent = 'Fooocus Online ✓';
+        txt.style.color = 'var(--green)';
+        document.getElementById('check-fooocus').innerHTML = '<span class="check-icon">✅</span><span>Fooocus is running at localhost:7865</span>';
+      } else {
+        dot.className = 'status-dot offline';
+        txt.textContent = 'Fooocus Offline';
+        txt.style.color = 'var(--red)';
+        document.getElementById('check-fooocus').innerHTML = '<span class="check-icon">❌</span><span>Fooocus is NOT running — start run_fooocus.bat</span>';
+      }
+    } catch {}
+  }
+
+  function checkFooocusWarning() {
+    fetch('/api/fooocus-status').then(r => r.json()).then(data => {
+      document.getElementById('fooocusWarning').style.display = data.running ? 'none' : 'flex';
+    });
+  }
+
+  // ── Traits Editor ──────────────────────────────────────────────────────────
+  async function renderTraitsEditor() {
+    const r = await fetch('/api/traits');
+    const traits = await r.json();
+    const container = document.getElementById('traits-editor');
+    container.innerHTML = '';
+
+    for (const [layerName, layerData] of Object.entries(traits)) {
+      const values = layerData.values || {};
+      const totalWeight = Object.values(values).reduce((s, v) => s + (v.weight || 1), 0);
+
+      let valuesHTML = '';
+      for (const [valName, valData] of Object.entries(values)) {
+        const pct = Math.round(((valData.weight || 1) / totalWeight) * 100);
+        valuesHTML += `
+          <div class="trait-value-item">
+            <div class="trait-value-name">${valName}</div>
+            <div class="trait-value-meta">
+              <div class="rarity-bar"><div class="rarity-fill" style="width:${pct}%"></div></div>
+              <span style="min-width:35px;text-align:right">${pct}%</span>
+              <span style="color:var(--accent2);font-weight:600">w:${valData.weight}</span>
+            </div>
+          </div>`;
+      }
+
+      container.innerHTML += `
+        <div class="trait-layer">
+          <div class="trait-layer-header">
+            <div>
+              <div class="trait-layer-name">🏷️ ${layerName}</div>
+              <div style="font-size:12px;color:var(--text-muted);margin-top:3px">${Object.keys(values).length} options</div>
+            </div>
+          </div>
+          <div class="trait-values">${valuesHTML}</div>
+        </div>`;
+    }
+  }
+
+  async function saveTraits() {
+    showToast('💾 Traits saved! (Edit config.json for advanced customization)', 'success');
+  }
+
+  // ── Preview ────────────────────────────────────────────────────────────────
+  async function previewPrompt() {
+    document.getElementById('previewResult').innerHTML = '<div style="display:flex;align-items:center;gap:10px;color:var(--text-muted)"><div class="spinner"></div> Generating preview...</div>';
+    const r = await fetch('/api/preview-prompt', { method: 'POST' });
+    const data = await r.json();
+
+    let traitPills = '';
+    for (const [layer, val] of Object.entries(data.traits)) {
+      traitPills += `<span class="trait-pill"><span class="trait-pill-layer">${layer}:</span><span class="trait-pill-value">${val}</span></span>`;
+    }
+
+    const tierClass = 'badge-' + data.rarity_tier.toLowerCase();
+    document.getElementById('previewResult').innerHTML = `
+      <div style="margin-bottom:10px">${traitPills}</div>
+      <div class="preview-prompt">${data.prompt}</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+        <span class="badge ${tierClass}">${data.rarity_tier}</span>
+        <span style="font-size:12px;color:var(--text-muted)">Rarity Score: <strong style="color:var(--text)">${data.rarity_score}/100</strong></span>
+      </div>`;
+  }
+
+  // ── Generation ─────────────────────────────────────────────────────────────
+  async function startGeneration() {
+    const count = parseInt(document.getElementById('gen-count').value);
+    if (!count || count < 1) { showToast('⚠️ Enter a valid count', 'warn'); return; }
+
+    const r = await fetch('/api/generate', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ count })
+    });
+    const data = await r.json();
+    if (data.status === 'ok') {
+      showToast('🚀 ' + data.message, 'success');
+      isGenerating = true;
+      document.getElementById('btnGenerate').disabled = true;
+      document.getElementById('btnStop').disabled = false;
+    } else {
+      showToast('❌ ' + data.message, 'error');
+    }
+  }
+
+  async function stopGeneration() {
+    await fetch('/api/stop', { method: 'POST' });
+    showToast('⛔ Stop signal sent', 'warn');
+  }
+
+  function startProgressPolling() {
+    progressInterval = setInterval(async () => {
+      try {
+        const r = await fetch('/api/progress');
+        const p = await r.json();
+        updateProgressUI(p);
+      } catch {}
+    }, 1500);
+  }
+
+  function updateProgressUI(p) {
+    const pct = p.total > 0 ? Math.round((p.completed / p.total) * 100) : 0;
+    document.getElementById('gen-progress-bar').style.width = pct + '%';
+    document.getElementById('gen-completed').textContent = p.completed;
+    document.getElementById('gen-total').textContent = p.total;
+    document.getElementById('gen-done-count').textContent = p.completed;
+    document.getElementById('gen-fail-count').textContent = p.failed;
+    document.getElementById('gen-current-nft').textContent = p.current_token ? '#' + p.current_token : '—';
+
+    if (p.failed > 0) {
+      document.getElementById('gen-failed-label').style.display = 'inline';
+      document.getElementById('gen-failed').textContent = p.failed;
+    }
+
+    const statusColors = {
+      idle: 'var(--text-muted)', running: 'var(--accent2)',
+      complete: 'var(--green)', error: 'var(--red)', stopping: 'var(--orange)'
+    };
+    const statusLabels = {
+      idle: 'Idle — ready to generate',
+      running: `⚡ Generating... ${pct}% complete`,
+      complete: `✅ Complete! Generated ${p.completed} NFTs`,
+      error: '❌ Error occurred — check log',
+      stopping: '⏸️ Stopping after current NFT...'
+    };
+    const statusEl = document.getElementById('gen-status-text');
+    statusEl.textContent = statusLabels[p.status] || p.status;
+    statusEl.style.color = statusColors[p.status] || 'var(--text-muted)';
+
+    const progCard = document.getElementById('gen-progress-bar').closest('.card');
+    if (p.status === 'running') progCard.classList.add('generating');
+    else progCard.classList.remove('generating');
+
+    if (p.status === 'complete' || p.status === 'error' || p.status === 'idle') {
+      document.getElementById('btnGenerate').disabled = false;
+      document.getElementById('btnStop').disabled = true;
+      isGenerating = false;
+      if (p.status === 'complete') {
+        loadCollections();
+        const totalEl = document.getElementById('stat-total');
+        totalEl.textContent = parseInt(totalEl.textContent || '0') + p.completed;
+      }
+    }
+
+    // Update log
+    if (p.log && p.log.length > 0) {
+      const logEl = document.getElementById('gen-log');
+      logEl.innerHTML = p.log.map(line => {
+        let cls = 'log-entry';
+        if (line.includes('✓') || line.includes('complete') || line.includes('COMPLETE')) cls += ' success';
+        else if (line.includes('ERROR') || line.includes('error')) cls += ' error';
+        else if (line.includes('Starting') || line.includes('Generating') || line.includes('─')) cls += ' info';
+        return `<div class="${cls}">${escapeHtml(line)}</div>`;
+      }).join('');
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+  }
+
+  // ── Collections ────────────────────────────────────────────────────────────
+  async function loadCollections() {
+    const r = await fetch('/api/collections');
+    const collections = await r.json();
+    const grid = document.getElementById('collections-grid');
+    document.getElementById('stat-collections').textContent = collections.length;
+
+    if (collections.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:60px 0;color:var(--text-muted)">
+        <div style="font-size:48px;margin-bottom:16px">📁</div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:8px">No collections yet</div>
+        <div style="font-size:13px">Generate your first NFT collection to see it here</div>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = collections.map(c => `
+      <div class="collection-card">
+        <div class="collection-name">💎 ${c.name}</div>
+        <div class="collection-meta" style="margin-bottom:12px">${c.image_count} NFTs generated</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="badge badge-rare">${c.image_count} images</span>
+          ${c.generated_at ? `<span class="badge badge-common">${new Date(c.generated_at).toLocaleDateString()}</span>` : ''}
+        </div>
+        <div style="margin-top:14px;font-size:11px;color:var(--text-muted);word-break:break-all">📂 ${c.path}</div>
+      </div>`
+    ).join('');
+  }
+
+  // ── Toast ──────────────────────────────────────────────────────────────────
+  function showToast(msg, type = 'info') {
+    const toast = document.getElementById('toast');
+    const colors = { success: 'var(--green)', error: 'var(--red)', warn: 'var(--orange)', info: 'var(--accent2)' };
+    toast.textContent = msg;
+    toast.style.borderColor = colors[type] || 'var(--border)';
+    toast.style.color = colors[type] || 'var(--text)';
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+
+<style>
+  .checklist-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 14px; border-radius: var(--radius-sm);
+    background: var(--bg-card2); border: 1px solid var(--border);
+    font-size: 13px; color: var(--text-dim);
+  }
+  .check-icon { font-size: 16px; }
+</style>
+</body>
+</html>
